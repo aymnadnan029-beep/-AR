@@ -3,104 +3,249 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>أيمن ورويدا ❤️</title>
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;background:#172b3b;color:white;
+ margin:0;background:#101d2d;color:white;
  font-family:Arial,sans-serif;text-align:center;
 }
-header{padding:18px;background:#102131}
-h1{color:#ffd477}
-.game{
- max-width:750px;margin:20px auto;padding:15px;
+header{padding:15px;background:#172b40}
+h1{color:#ffd47c;margin:5px}
+.screen{max-width:750px;margin:auto;padding:15px}
+.hidden{display:none!important}
+.card{
+ background:#20364c;border:2px solid #526b85;
+ border-radius:18px;padding:15px;margin:12px 0;
 }
-.scene{
- height:330px;border-radius:18px;
- background:linear-gradient(#8cc9e8 0 48%,#55966b 48% 70%,#c5b18a 70%);
- position:relative;overflow:hidden;
- border:4px solid #fff3;
+.select{
+ display:grid;grid-template-columns:1fr 1fr;gap:12px;
 }
-.building{
- position:absolute;top:65px;left:25%;width:50%;
- height:135px;background:#e6d4ae;
- border:5px solid #a68d70;
+.character{
+ background:#263e55;border-radius:16px;
+ padding:15px;border:2px solid #7795b3;
 }
-.building:before{
- content:"الجامعة";font-size:23px;color:#493b32;
- position:absolute;top:12px;left:0;right:0;
-}
-.window{
- position:absolute;top:60px;left:12%;
- width:25%;height:45px;background:#86c5dc;
- border:4px solid #fff;
-}
-.window.two{left:63%}
-.person{
- position:absolute;bottom:48px;left:50%;
- transform:translateX(-50%);
- font-size:65px;
-}
-.path{
- position:absolute;bottom:0;left:0;right:0;
- height:45px;background:#b8a17c;
-}
-.dialog{
- background:#263e51;padding:20px;
- border-radius:15px;margin-top:15px;
- min-height:115px;line-height:1.8;
-}
+.portrait{font-size:75px;padding:15px}
 button{
- background:#f3c76e;border:0;border-radius:12px;
- padding:14px 25px;font-size:17px;
- font-weight:bold;margin:12px;cursor:pointer;
+ border:0;border-radius:12px;padding:13px;
+ background:#f4ca76;color:#182538;
+ font-size:17px;font-weight:bold;cursor:pointer;
 }
 button:active{transform:scale(.96)}
+.play{width:100%;margin-top:12px}
+#scene{
+ height:300px;position:relative;overflow:hidden;
+ border-radius:17px;border:3px solid #d5c7a2;
+ background:linear-gradient(#8bc9e8 0 48%,#61976a 48% 68%,#c9b18b 68%);
+}
+.building{
+ position:absolute;top:48px;left:20%;
+ width:60%;height:130px;
+ background:#e9d8bd;border:5px solid #a48b6d;
+}
+.building:after{
+ content:"الجامعة";display:block;color:#574532;
+ font-size:24px;font-weight:bold;margin-top:12px;
+}
+.door{
+ position:absolute;bottom:0;left:40%;
+ width:20%;height:65px;background:#78604b;
+}
+#hero{
+ position:absolute;bottom:32px;left:50%;
+ transform:translateX(-50%);
+ font-size:65px;transition:left .15s;
+}
+#dialog{
+ background:#243c51;border-radius:15px;
+ padding:15px;margin-top:12px;min-height:110px;
+ line-height:1.8;
+}
+#choices{display:grid;gap:8px;margin-top:10px}
+.choice{background:#dce7f1;color:#182b3d}
+.controls{
+ display:flex;justify-content:center;gap:12px;
+ margin-top:15px;flex-wrap:wrap;
+}
+.controls button{min-width:75px}
+#status{color:#f5d38a;font-size:14px}
 </style>
 </head>
 <body>
+
 <header>
 <h1>أيمن ورويدا ❤️</h1>
-<p>حكاية حب بدأت من الجامعة</p>
+<p>قصتان... وقلب واحد</p>
 </header>
 
-<div class="game">
-<div class="scene">
-<div class="building">
-<div class="window"></div>
-<div class="window two"></div>
+<div class="screen" id="start">
+<h2>اختر الشخصية التي تريد اللعب بها</h2>
+<p>عش الحكاية من منظور من تختار</p>
+<div class="select">
+<div class="character">
+<div class="portrait">👨🏻</div>
+<h2>أيمن</h2>
+<p>قصتي من منظوري</p>
+<button onclick="startGame('aymen')">العب بأيمن</button>
 </div>
-<div class="path"></div>
-<div class="person" id="person">🚶🏻‍♂️</div>
+<div class="character">
+<div class="portrait">🧕🏻</div>
+<h2>رويدا</h2>
+<p>قصتي من منظوري</p>
+<button onclick="startGame('roida')">العب برويدا</button>
+</div>
+</div>
 </div>
 
-<div class="dialog">
-<h3 id="title">الفصل الأول: اللقاء الأول</h3>
-<p id="story">كان أيمن طالباً في السنة الثانية بالجامعة، ولم يكن يعلم أن هذا اليوم سيغيّر حياته إلى الأبد...</p>
+<div class="screen hidden" id="game">
+<h3 id="chapter">الفصل الأول: الجامعة</h3>
+<p id="status"></p>
+<div id="scene">
+<div class="building"><div class="door"></div></div>
+<div id="hero">🚶🏻‍♂️</div>
 </div>
-
-<button onclick="next()">تابع القصة ←</button>
+<div id="dialog">
+<p id="story"></p>
+</div>
+<div id="choices"></div>
+<div class="controls">
+<button onclick="move(-1)">◀ يسار</button>
+<button onclick="interact()">تفاعل 💬</button>
+<button onclick="move(1)">يمين ▶</button>
+</div>
+<button class="play" onclick="backToStart()">تغيير الشخصية</button>
 </div>
 
 <script>
-const scenes=[
-"دخلت رويدا الجامعة كموظفة إدارية، وكانت هذه بداية حكاية لم يتوقعها أيمن.",
-"في أحد الأيام حدث موقف داخل الجامعة، ورأى أيمن رويدا وهي تدافع عنه.",
-"لفتت رويدا انتباهه، وأصبح يلاحظ وجودها في كل مكان.",
-"وفي يوم من الأيام، وجدها جالسة وحدها، فقرر أن يقترب منها.",
-"أخذ نفساً عميقاً وتقدم نحوها... كانت هذه أول خطوة في حكايتهما."
-];
+let character='';
+let position=50;
 let step=0;
-function next(){
-if(step<scenes.length){
-document.getElementById("story").textContent=scenes[step];
-step++;
-}else{
-document.getElementById("story").textContent="وهكذا بدأت أجمل حكاية... ❤️";
+let choiceMade='';
+
+const stories={
+aymen:[
+{
+title:'الفصل الأول: يوم مختلف',
+text:'كنت في السنة الثانية بالجامعة. يوم عادي مثل أي يوم، ولم أكن أعرف أنني سأتعرف على إنسانة ستغير حياتي.',
+choices:['أذهب إلى المحاضرة','أتجول في الجامعة']
+},
+{
+title:'الفصل الثاني: الموقف',
+text:'حدثت مشكلة في الجامعة. وفجأة رأيت موظفة إدارية تتدخل وتدافع عني. كانت رويدا، ولم أكن أعرف اسمها بعد.',
+choices:['أشكرها','أراقبها من بعيد']
+},
+{
+title:'الفصل الثالث: الفضول',
+text:'بدأت أنتبه لوجودها في الجامعة. كنت أراها من وقت لآخر، وبدأ الفضول يكبر داخلي.',
+choices:['أحاول التحدث معها','أنتظر فرصة مناسبة']
+},
+{
+title:'الفصل الرابع: الاسم',
+text:'وجدتها جالسة وحدها. اقتربت منها وقلت: مرحباً، ممكن أعرف اسمك؟',
+choices:['أسألها عن اسمها','أبدأ حديثاً بسيطاً']
+},
+{
+title:'الفصل الخامس: المفاجأة',
+text:'قالت لي: اسمي رويدا. سألتها عن سنة ميلادها، فقالت 1994. تفاجأت لأنني كنت أظنها أصغر بكثير!',
+choices:['أبتسم وأكمل الحديث','أخفي دهشتي']
 }
+],
+roida:[
+{
+title:'الفصل الأول: يوم العمل',
+text:'دخلت الجامعة كموظفة إدارية. كان يوماً عادياً بالنسبة لي، ولم أكن أعلم أن شخصاً سيصبح جزءاً مهماً من حياتي.',
+choices:['أبدأ عملي','أتفقد الجامعة']
+},
+{
+title:'الفصل الثاني: الموقف',
+text:'حدثت مشكلة في الجامعة. رأيت طالباً في موقف صعب، فقررت التدخل والدفاع عنه. كان اسمه أيمن.',
+choices:['أدافع عنه','أحاول حل المشكلة بهدوء']
+},
+{
+title:'الفصل الثالث: ملاحظة',
+text:'بدأت ألاحظ أن أيمن يراني كثيراً في الجامعة. كنت أتساءل: هل يريد أن يقول شيئاً؟',
+choices:['أتجاهل الأمر','أحاول فهم تصرفاته']
+},
+{
+title:'الفصل الرابع: الحديث',
+text:'كنت جالسة وحدي، وفجأة اقترب مني أيمن وبدأ يتحدث معي.',
+choices:['أرحب به','أنتظر لأعرف ماذا يريد']
+},
+{
+title:'الفصل الخامس: التعارف',
+text:'سألني عن اسمي وسنة ميلادي. قلت له إن اسمي رويدا وإنني من مواليد 1994.',
+choices:['أكمل الحديث معه','أسأله عن نفسه']
+}
+]
+};
+
+function startGame(who){
+character=who;
+step=0;
+position=50;
+choiceMade='';
+document.getElementById('start').classList.add('hidden');
+document.getElementById('game').classList.remove('hidden');
+document.getElementById('hero').textContent=
+who==='aymen'?'🚶🏻‍♂️':'🧕🏻';
+document.getElementById('status').textContent=
+who==='aymen'?'منظور أيمن':'منظور رويدا';
+showStory();
+}
+
+function showStory(){
+let s=stories[character][step];
+document.getElementById('chapter').textContent=s.title;
+document.getElementById('story').textContent=s.text;
+let area=document.getElementById('choices');
+area.innerHTML='';
+s.choices.forEach((c)=>{
+let b=document.createElement('button');
+b.className='choice';
+b.textContent=c;
+b.onclick=()=>choose(c);
+area.appendChild(b);
+});
+}
+
+function choose(c){
+choiceMade=c;
+document.getElementById('story').textContent=
+'اخترت: '+c+'. يمكنك الآن متابعة الأحداث.';
+document.getElementById('choices').innerHTML='';
+}
+
+function interact(){
+if(!choiceMade){
+document.getElementById('story').textContent=
+'اختر أحد القرارات أولاً لتكمل القصة.';
+return;
+}
+if(step<stories[character].length-1){
+step++;
+choiceMade='';
+showStory();
+}else{
+document.getElementById('chapter').textContent='نهاية الفصل الأول ❤️';
+document.getElementById('story').textContent=
+'لقد عشت بداية الحكاية من منظور '+
+(character==='aymen'?'أيمن':'رويدا')+
+'. الفصل القادم سيجمع القصتين في أحداث مشتركة.';
+document.getElementById('choices').innerHTML='';
+choiceMade='end';
+}
+}
+
+function move(direction){
+position=Math.max(8,Math.min(92,position+direction*5));
+document.getElementById('hero').style.left=position+'%';
+}
+
+function backToStart(){
+document.getElementById('game').classList.add('hidden');
+document.getElementById('start').classList.remove('hidden');
 }
 </script>
 </body>
 </html>
-
