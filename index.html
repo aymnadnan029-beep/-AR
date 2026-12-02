@@ -1,251 +1,166 @@
 
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>أيمن ورويدا ❤️</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>أيمن ورويدا - حكاية حب</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#101d2d;color:white;
- font-family:Arial,sans-serif;text-align:center;
-}
-header{padding:15px;background:#172b40}
-h1{color:#ffd47c;margin:5px}
-.screen{max-width:750px;margin:auto;padding:15px}
-.hidden{display:none!important}
-.card{
- background:#20364c;border:2px solid #526b85;
- border-radius:18px;padding:15px;margin:12px 0;
-}
-.select{
- display:grid;grid-template-columns:1fr 1fr;gap:12px;
-}
-.character{
- background:#263e55;border-radius:16px;
- padding:15px;border:2px solid #7795b3;
-}
-.portrait{font-size:75px;padding:15px}
-button{
- border:0;border-radius:12px;padding:13px;
- background:#f4ca76;color:#182538;
- font-size:17px;font-weight:bold;cursor:pointer;
-}
-button:active{transform:scale(.96)}
-.play{width:100%;margin-top:12px}
-#scene{
- height:300px;position:relative;overflow:hidden;
- border-radius:17px;border:3px solid #d5c7a2;
- background:linear-gradient(#8bc9e8 0 48%,#61976a 48% 68%,#c9b18b 68%);
-}
-.building{
- position:absolute;top:48px;left:20%;
- width:60%;height:130px;
- background:#e9d8bd;border:5px solid #a48b6d;
-}
-.building:after{
- content:"الجامعة";display:block;color:#574532;
- font-size:24px;font-weight:bold;margin-top:12px;
-}
-.door{
- position:absolute;bottom:0;left:40%;
- width:20%;height:65px;background:#78604b;
-}
-#hero{
- position:absolute;bottom:32px;left:50%;
- transform:translateX(-50%);
- font-size:65px;transition:left .15s;
-}
-#dialog{
- background:#243c51;border-radius:15px;
- padding:15px;margin-top:12px;min-height:110px;
- line-height:1.8;
-}
-#choices{display:grid;gap:8px;margin-top:10px}
-.choice{background:#dce7f1;color:#182b3d}
-.controls{
- display:flex;justify-content:center;gap:12px;
- margin-top:15px;flex-wrap:wrap;
-}
-.controls button{min-width:75px}
-#status{color:#f5d38a;font-size:14px}
+body{margin:0;overflow:hidden;background:#9bc9e8;font-family:Arial}
+#hud{position:fixed;top:15px;right:15px;z-index:5;color:white;background:#102b42cc;padding:13px 17px;border-radius:13px}
+#mission{font-size:14px;margin-top:7px;color:#ffe58a}
+#controls{position:fixed;bottom:25px;left:0;right:0;z-index:5;display:flex;justify-content:space-between;padding:0 25px;pointer-events:none}
+.pad{display:grid;grid-template-columns:55px 55px 55px;grid-template-rows:55px 55px;gap:5px;pointer-events:auto}
+button{border:1px solid #ffffff88;background:#183c5acc;color:white;border-radius:15px;font-size:23px;touch-action:none}
+button:active{background:#e2a53c}
+#up{grid-column:2}#left{grid-column:1;grid-row:2}#down{grid-column:2;grid-row:2}#right{grid-column:3;grid-row:2}
+#action{width:75px;height:75px;border-radius:50%;align-self:end;font-size:15px}
+#hint{position:fixed;bottom:8px;left:0;right:0;text-align:center;color:white;font-size:11px;text-shadow:0 1px 3px #000;pointer-events:none}
 </style>
 </head>
 <body>
+<div id="hud">
+  <b>🎓 الجامعة — بداية الحكاية</b>
+  <div id="mission">المهمة 1: استكشف ساحة الجامعة</div>
+</div>
+<div id="controls">
+  <div class="pad">
+    <button id="up">▲</button>
+    <button id="left">◀</button>
+    <button id="down">▼</button>
+    <button id="right">▶</button>
+  </div>
+  <button id="action">تفاعل</button>
+</div>
+<div id="hint">حرّك الشخصية بالأزرار واسحب الشاشة لتدوير الكاميرا</div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
-<header>
-<h1>أيمن ورويدا ❤️</h1>
-<p>قصتان... وقلب واحد</p>
-</header>
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x9bc9e8);
+scene.fog = new THREE.Fog(0x9bc9e8,35,100);
 
-<div class="screen" id="start">
-<h2>اختر الشخصية التي تريد اللعب بها</h2>
-<p>عش الحكاية من منظور من تختار</p>
-<div class="select">
-<div class="character">
-<div class="portrait">👨🏻</div>
-<h2>أيمن</h2>
-<p>قصتي من منظوري</p>
-<button onclick="startGame('aymen')">العب بأيمن</button>
-</div>
-<div class="character">
-<div class="portrait">🧕🏻</div>
-<h2>رويدا</h2>
-<p>قصتي من منظوري</p>
-<button onclick="startGame('roida')">العب برويدا</button>
-</div>
-</div>
-</div>
+const camera = new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,200);
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
 
-<div class="screen hidden" id="game">
-<h3 id="chapter">الفصل الأول: الجامعة</h3>
-<p id="status"></p>
-<div id="scene">
-<div class="building"><div class="door"></div></div>
-<div id="hero">🚶🏻‍♂️</div>
-</div>
-<div id="dialog">
-<p id="story"></p>
-</div>
-<div id="choices"></div>
-<div class="controls">
-<button onclick="move(-1)">◀ يسار</button>
-<button onclick="interact()">تفاعل 💬</button>
-<button onclick="move(1)">يمين ▶</button>
-</div>
-<button class="play" onclick="backToStart()">تغيير الشخصية</button>
-</div>
+scene.add(new THREE.HemisphereLight(0xffffff,0x61734c,2));
+const sun = new THREE.DirectionalLight(0xffffff,2.2);
+sun.position.set(-15,25,10);
+sun.castShadow=true;
+scene.add(sun);
 
-<script>
-let character='';
-let position=50;
-let step=0;
-let choiceMade='';
-
-const stories={
-aymen:[
-{
-title:'الفصل الأول: يوم مختلف',
-text:'كنت في السنة الثانية بالجامعة. يوم عادي مثل أي يوم، ولم أكن أعرف أنني سأتعرف على إنسانة ستغير حياتي.',
-choices:['أذهب إلى المحاضرة','أتجول في الجامعة']
-},
-{
-title:'الفصل الثاني: الموقف',
-text:'حدثت مشكلة في الجامعة. وفجأة رأيت موظفة إدارية تتدخل وتدافع عني. كانت رويدا، ولم أكن أعرف اسمها بعد.',
-choices:['أشكرها','أراقبها من بعيد']
-},
-{
-title:'الفصل الثالث: الفضول',
-text:'بدأت أنتبه لوجودها في الجامعة. كنت أراها من وقت لآخر، وبدأ الفضول يكبر داخلي.',
-choices:['أحاول التحدث معها','أنتظر فرصة مناسبة']
-},
-{
-title:'الفصل الرابع: الاسم',
-text:'وجدتها جالسة وحدها. اقتربت منها وقلت: مرحباً، ممكن أعرف اسمك؟',
-choices:['أسألها عن اسمها','أبدأ حديثاً بسيطاً']
-},
-{
-title:'الفصل الخامس: المفاجأة',
-text:'قالت لي: اسمي رويدا. سألتها عن سنة ميلادها، فقالت 1994. تفاجأت لأنني كنت أظنها أصغر بكثير!',
-choices:['أبتسم وأكمل الحديث','أخفي دهشتي']
+function box(w,h,d,color,x,y,z){
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color}));
+ m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m;
 }
-],
-roida:[
-{
-title:'الفصل الأول: يوم العمل',
-text:'دخلت الجامعة كموظفة إدارية. كان يوماً عادياً بالنسبة لي، ولم أكن أعلم أن شخصاً سيصبح جزءاً مهماً من حياتي.',
-choices:['أبدأ عملي','أتفقد الجامعة']
-},
-{
-title:'الفصل الثاني: الموقف',
-text:'حدثت مشكلة في الجامعة. رأيت طالباً في موقف صعب، فقررت التدخل والدفاع عنه. كان اسمه أيمن.',
-choices:['أدافع عنه','أحاول حل المشكلة بهدوء']
-},
-{
-title:'الفصل الثالث: ملاحظة',
-text:'بدأت ألاحظ أن أيمن يراني كثيراً في الجامعة. كنت أتساءل: هل يريد أن يقول شيئاً؟',
-choices:['أتجاهل الأمر','أحاول فهم تصرفاته']
-},
-{
-title:'الفصل الرابع: الحديث',
-text:'كنت جالسة وحدي، وفجأة اقترب مني أيمن وبدأ يتحدث معي.',
-choices:['أرحب به','أنتظر لأعرف ماذا يريد']
-},
-{
-title:'الفصل الخامس: التعارف',
-text:'سألني عن اسمي وسنة ميلادي. قلت له إن اسمي رويدا وإنني من مواليد 1994.',
-choices:['أكمل الحديث معه','أسأله عن نفسه']
-}
-]
-};
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(150,150),new THREE.MeshStandardMaterial({color:0x57934d}));
+ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 
-function startGame(who){
-character=who;
-step=0;
-position=50;
-choiceMade='';
-document.getElementById('start').classList.add('hidden');
-document.getElementById('game').classList.remove('hidden');
-document.getElementById('hero').textContent=
-who==='aymen'?'🚶🏻‍♂️':'🧕🏻';
-document.getElementById('status').textContent=
-who==='aymen'?'منظور أيمن':'منظور رويدا';
-showStory();
-}
+// Paths
+box(9,.08,65,0xb7aa8e,0,.05,0);
+box(55,.08,7,0xb7aa8e,0,.06,0);
 
-function showStory(){
-let s=stories[character][step];
-document.getElementById('chapter').textContent=s.title;
-document.getElementById('story').textContent=s.text;
-let area=document.getElementById('choices');
-area.innerHTML='';
-s.choices.forEach((c)=>{
-let b=document.createElement('button');
-b.className='choice';
-b.textContent=c;
-b.onclick=()=>choose(c);
-area.appendChild(b);
+// University buildings
+function building(x,z,w,d,color){
+ box(w,7,d,color,x,3.5,z);
+ box(w+1,.5,d+1,0xe2d7bd,x,7.25,z);
+ for(let i=-Math.floor(w/2)+1;i<Math.floor(w/2);i+=2){
+  box(.9,1.5,.12,0x6da6bd,x+i,3.8,z-d/2-.07);
+ }
+}
+building(-17,-18,17,13,0xd7c6a5);
+building(17,-20,19,14,0xe0d5c1);
+building(-20,17,13,12,0xcab99b);
+building(20,18,16,12,0xd9c8ac);
+
+// Trees
+function tree(x,z){
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.2,.3,2,7),new THREE.MeshStandardMaterial({color:0x765034}));
+ trunk.position.set(x,1,z);scene.add(trunk);
+ const leaves=new THREE.Mesh(new THREE.SphereGeometry(1.5,8,7),new THREE.MeshStandardMaterial({color:0x286b39}));
+ leaves.position.set(x,3,z);leaves.castShadow=true;scene.add(leaves);
+}
+for(let x=-30;x<=30;x+=8){tree(x,-8);tree(x,12);tree(x,30)}
+for(let z=-30;z<=30;z+=9){tree(-30,z);tree(30,z)}
+
+// Player
+const player=new THREE.Group();scene.add(player);
+const skin=new THREE.MeshStandardMaterial({color:0xd9a47e});
+const shirt=new THREE.MeshStandardMaterial({color:0x243b59});
+const pants=new THREE.MeshStandardMaterial({color:0x202c3b});
+const head=new THREE.Mesh(new THREE.SphereGeometry(.34,16,12),skin);
+head.position.y=1.75;player.add(head);
+const body=new THREE.Mesh(new THREE.CapsuleGeometry(.38,.65,5,10),shirt);
+body.position.y=1.05;player.add(body);
+for(const x of [-.19,.19]){
+ const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.55,4,8),pants);
+ leg.position.set(x,.35,0);player.add(leg);
+}
+player.position.set(0,0,20);
+
+// Mission marker
+const marker=new THREE.Mesh(new THREE.TorusGeometry(1.1,.09,8,32),new THREE.MeshBasicMaterial({color:0xffdf55}));
+marker.rotation.x=Math.PI/2;marker.position.set(0,.15,-13);scene.add(marker);
+
+const keys={};
+const ids=['up','down','left','right'];
+const keyMap={up:'w',down:'s',left:'a',right:'d'};
+ids.forEach(id=>{
+ const b=document.getElementById(id);
+ b.addEventListener('pointerdown',e=>{e.preventDefault();keys[id]=true});
+ ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[id]=false));
 });
-}
+addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='w')keys.up=true;if(e.key==='ArrowDown'||e.key==='s')keys.down=true;if(e.key==='ArrowLeft'||e.key==='a')keys.left=true;if(e.key==='ArrowRight'||e.key==='d')keys.right=true});
+addEventListener('keyup',e=>{Object.keys(keyMap).forEach(k=>{if(e.key===keyMap[k]||e.key==='Arrow'+({up:'Up',down:'Down',left:'Left',right:'Right'}[k]))keys[k]=false})});
 
-function choose(c){
-choiceMade=c;
-document.getElementById('story').textContent=
-'اخترت: '+c+'. يمكنك الآن متابعة الأحداث.';
-document.getElementById('choices').innerHTML='';
-}
+// Camera drag
+let angle=0,drag=false,lastX=0;
+renderer.domElement.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX});
+addEventListener('pointerup',()=>drag=false);
+addEventListener('pointermove',e=>{if(drag){angle-=(e.clientX-lastX)*.006;lastX=e.clientX}});
 
-function interact(){
-if(!choiceMade){
-document.getElementById('story').textContent=
-'اختر أحد القرارات أولاً لتكمل القصة.';
-return;
-}
-if(step<stories[character].length-1){
-step++;
-choiceMade='';
-showStory();
-}else{
-document.getElementById('chapter').textContent='نهاية الفصل الأول ❤️';
-document.getElementById('story').textContent=
-'لقد عشت بداية الحكاية من منظور '+
-(character==='aymen'?'أيمن':'رويدا')+
-'. الفصل القادم سيجمع القصتين في أحداث مشتركة.';
-document.getElementById('choices').innerHTML='';
-choiceMade='end';
-}
-}
+let missionDone=false;
+document.getElementById('action').addEventListener('click',()=>{
+ const dist=player.position.distanceTo(new THREE.Vector3(0,0,-13));
+ if(dist<4){
+  missionDone=true;
+  document.getElementById('mission').textContent='أحسنت! وصلت إلى ساحة الجامعة ⭐';
+ }else{
+  document.getElementById('mission').textContent='اقترب من العلامة الصفراء أولاً';
+ }
+});
 
-function move(direction){
-position=Math.max(8,Math.min(92,position+direction*5));
-document.getElementById('hero').style.left=position+'%';
+function animate(){
+ requestAnimationFrame(animate);
+ let dx=0,dz=0;
+ if(keys.up)dz-=1;if(keys.down)dz+=1;if(keys.left)dx-=1;if(keys.right)dx+=1;
+ if(dx||dz){
+  const length=Math.hypot(dx,dz);dx/=length;dz/=length;
+  const speed=.12;
+  const forwardX=dx*Math.cos(angle)+dz*Math.sin(angle);
+  const forwardZ=-dx*Math.sin(angle)+dz*Math.cos(angle);
+  player.position.x+=forwardX*speed;
+  player.position.z+=forwardZ*speed;
+  player.rotation.y=Math.atan2(forwardX,forwardZ);
+ }
+ marker.visible=!missionDone;
+ const target=new THREE.Vector3(player.position.x,2.8,player.position.z+7);
+ const offset=new THREE.Vector3(Math.sin(angle)*9,5,Math.cos(angle)*9);
+ camera.position.lerp(target.clone().add(offset),.12);
+ camera.lookAt(player.position.x,1.2,player.position.z);
+ renderer.render(scene,camera);
 }
-
-function backToStart(){
-document.getElementById('game').classList.add('hidden');
-document.getElementById('start').classList.remove('hidden');
-}
+animate();
+addEventListener('resize',()=>{
+ camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
+});
 </script>
 </body>
 </html>
